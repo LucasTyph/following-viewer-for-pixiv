@@ -37,7 +37,8 @@ header {
 .work { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 320px; }
 .avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--line); flex: none; display: block; }
 .text { min-width: 0; }
-.title { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.title { display: block; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .byline { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .byline a { color: var(--text); }
 .badge {
@@ -70,7 +71,19 @@ header {
 .controls select option { background: var(--panel); color: var(--text); }
 .controls button:hover, .controls select:hover, .notice button:hover, .notice a:hover { border-color: var(--dim); text-decoration: none; }
 .controls button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.controls .close { width: 32px; padding: 0; justify-content: center; font-size: 18px; }
+.controls .close { min-width: 32px; padding: 0 8px; justify-content: center; font-size: 18px; }
+
+/* Shortcut key caps on the controls that have one. */
+.key {
+  display: inline-block; flex: none; min-width: 18px; padding: 0 4px; border-radius: 4px;
+  border: 1px solid var(--line); border-bottom-width: 2px; background: var(--bg); color: var(--dim);
+  font: 600 11px/15px system-ui, "Segoe UI", sans-serif; text-align: center; white-space: nowrap;
+}
+.controls button .key { margin-left: 8px; }
+.nav-icon { position: relative; display: block; }
+.nav-icon .key { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+.react .key { position: absolute; left: -7px; bottom: -6px; }
+.page-keys { display: flex; gap: 3px; flex: none; }
 
 .stage { position: relative; min-height: 0; overflow: hidden; }
 .fit {
@@ -115,7 +128,7 @@ header {
   display: flex; flex-direction: column; gap: 10px;
 }
 .react {
-  display: block; width: 44px; height: 44px; padding: 10px; border-radius: 50%; cursor: pointer;
+  position: relative; display: block; width: 44px; height: 44px; padding: 10px; border-radius: 50%; cursor: pointer;
   background: rgba(27,29,32,.92); border: 1px solid var(--line); color: var(--dim);
 }
 .react svg { display: block; width: 100%; height: 100%; }

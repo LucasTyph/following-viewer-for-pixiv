@@ -5,25 +5,15 @@ window and in date order. One click goes to the next or previous illustration.
 
 ## Install
 
-Release Firefox only keeps extensions that Mozilla has signed, so there are two ways:
+Get it from Firefox Add-ons:
+<https://addons.mozilla.org/firefox/addon/following-viewer-for-pixiv/>
 
-**Try it now (lasts until Firefox restarts)**
-
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Choose **Load Temporary Add-on…** and pick `extension/manifest.json`.
-
-Your place is kept between restarts, but you need to load the add-on again each time.
-
-**Keep it installed**
-
-1. Sign in at <https://addons.mozilla.org/developers/> (free Mozilla account).
-2. Submit `dist/following-viewer-1.3.2.zip`, choosing **On your own** for distribution,
-   so it is signed for you but not listed publicly.
-3. Download the signed `.xpi` and open it in Firefox.
+Firefox keeps it up to date from there.
 
 ## Use
 
 Click the toolbar button (or press Alt+Shift+P). You need to be signed in to Pixiv.
+Each button shows its keyboard shortcut.
 
 | Do this | To |
 | --- | --- |
@@ -66,6 +56,12 @@ There is no build step. `extension/` is the source. Run the logic tests with:
 ```
 node --test tests/
 ```
+
+To try changes, open `about:debugging#/runtime/this-firefox`, choose
+**Load Temporary Add-on…** and pick `extension/manifest.json`. Firefox removes it when it
+restarts.
+
+`dist/` holds the package uploaded to Firefox Add-ons, which is `extension/` zipped.
 
 ## License
 

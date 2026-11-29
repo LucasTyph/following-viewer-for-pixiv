@@ -49,6 +49,8 @@
     return svg;
   }
   const chevron = (points) => icon("polyline", { points, "stroke-width": "2.5" });
+  /** A small key cap showing a shortcut; screen readers get aria-keyshortcuts instead. */
+  const key = (label) => el("kbd", { class: "key", "aria-hidden": "true" }, label);
 
   class Viewer {
     constructor() {
@@ -76,7 +78,7 @@
       this.ui = {
         avatar: el("img", { class: "avatar", alt: "" }),
         avatarLink: el("a", { target: "_blank", rel: "noopener" }),
-        title: el("a", { class: "title", target: "_blank", rel: "noopener" }),
+        title: el("a", { class: "title", target: "_blank", rel: "noopener", "aria-keyshortcuts": "O" }),
         artist: el("a", { target: "_blank", rel: "noopener" }),
         date: el("time"),
         badges: el("span"),
@@ -88,7 +90,7 @@
           el("option", { value: "all" }, "All works"),
           el("option", { value: "safe" }, "All ages"),
           el("option", { value: "r18" }, "R-18")),
-        hd: el("button", { type: "button", title: "Show original-size images (H)", onclick: () => this.setPref("hd", !this.prefs.hd) }, "Original size"),
+        hd: el("button", { type: "button", title: "Show original-size images (H)", "aria-keyshortcuts": "H", onclick: () => this.setPref("hd", !this.prefs.hd) }, "Original size", key("H")),
         markAll: el("button", { type: "button", title: "Treat everything up to the newest work as seen", onclick: () => this.markAllSeen() }, "Mark all seen"),
         startOver: el("button", { type: "button", title: "Choose how many of the latest works count as unseen", "aria-expanded": "false", onclick: () => this.togglePanel() }, "Start over…"),
         baseline: el("input", { type: "number", min: 1, max: MAX_BASELINE, step: 1, required: true, "aria-label": "How many of the latest works count as unseen" }),
@@ -97,18 +99,21 @@
         image: el("img", { class: "art", alt: "" }),
         canvas: el("canvas", { class: "art" }),
         spinner: el("span", { class: "spinner" }),
-        prev: el("button", { class: "nav prev", type: "button", tabindex: "-1", "aria-label": "Previous illustration", title: "Previous illustration (←)", onclick: () => this.step(-1) }, chevron("15 5 8 12 15 19")),
-        next: el("button", { class: "nav next", type: "button", tabindex: "-1", "aria-label": "Next illustration", title: "Next illustration (→)", onclick: () => this.step(1) }, chevron("9 5 16 12 9 19")),
+        prev: el("button", { class: "nav prev", type: "button", tabindex: "-1", "aria-label": "Previous illustration", title: "Previous illustration (←)", "aria-keyshortcuts": "ArrowLeft", onclick: () => this.step(-1) },
+          el("span", { class: "nav-icon" }, chevron("15 5 8 12 15 19"), key("←"))),
+        next: el("button", { class: "nav next", type: "button", tabindex: "-1", "aria-label": "Next illustration", title: "Next illustration (→)", "aria-keyshortcuts": "ArrowRight", onclick: () => this.step(1) },
+          el("span", { class: "nav-icon" }, chevron("9 5 16 12 9 19"), key("→"))),
         // A real link, so middle-click and the right-click menu work on it too. Pixiv's
         // image host refuses requests that don't say they come from pixiv.net.
         openImage: el("a", {
           class: "react", target: "_blank", rel: "noopener", referrerpolicy: "strict-origin-when-cross-origin", hidden: true,
-          "aria-label": "Open original image in new tab", title: "Open original image in new tab (I)", onclick: (e) => this.onOpenImageClick(e),
-        }, icon("path", { d: NEW_TAB })),
-        like: el("button", { class: "react like", type: "button", "aria-label": "Like", onclick: () => this.like() }, icon("path", { d: THUMB })),
-        bookmark: el("button", { class: "react bookmark", type: "button", "aria-label": "Bookmark", onclick: () => this.toggleBookmark() }, icon("path", { d: HEART })),
+          "aria-label": "Open original image in new tab", title: "Open original image in new tab (I)", "aria-keyshortcuts": "I", onclick: (e) => this.onOpenImageClick(e),
+        }, icon("path", { d: NEW_TAB }), key("I")),
+        like: el("button", { class: "react like", type: "button", "aria-label": "Like", "aria-keyshortcuts": "L", onclick: () => this.like() }, icon("path", { d: THUMB }), key("L")),
+        bookmark: el("button", { class: "react bookmark", type: "button", "aria-label": "Bookmark", "aria-keyshortcuts": "B", onclick: () => this.toggleBookmark() }, icon("path", { d: HEART }), key("B")),
         notice: el("div", { class: "notice", role: "alert", hidden: true }),
         pageLabel: el("span", { class: "label" }),
+        pageKeys: el("span", { class: "page-keys", title: "Previous and next page (↑ ↓, or the mouse wheel)" }, key("↑"), key("↓")),
         strip: el("div", { class: "strip" }),
         toast: el("div", { class: "toast", role: "status" }),
       };
@@ -118,9 +123,9 @@
       ui.stage = el("main", { class: "stage" },
         el("div", { class: "fit" }, ui.frame), ui.prev, ui.next,
         el("div", { class: "reactions" }, ui.openImage, ui.like, ui.bookmark), ui.notice, ui.toast);
-      ui.footer = el("footer", { class: "pages", hidden: true }, ui.pageLabel, ui.strip);
+      ui.footer = el("footer", { class: "pages", hidden: true }, ui.pageLabel, ui.pageKeys, ui.strip);
       ui.work = el("div", { class: "work" }, ui.avatarLink,
-        el("div", { class: "text" }, ui.title, el("div", { class: "byline" }, ui.artist, " · ", ui.date, ui.badges)));
+        el("div", { class: "text" }, el("div", { class: "title-row" }, ui.title, key("O")), el("div", { class: "byline" }, ui.artist, " · ", ui.date, ui.badges)));
       ui.panel = el("form", { class: "panel", "aria-label": "Start over", hidden: true, onsubmit: (e) => { e.preventDefault(); this.startOver(); } },
         el("label", {}, "Count the latest ", ui.baseline, " works as unseen"),
         ui.panelScope,
@@ -130,7 +135,7 @@
       ui.dialog = el("dialog", { tabindex: "-1", "aria-label": "Following viewer" },
         el("header", {}, ui.work,
           el("div", { class: "controls" }, ui.count, ui.order, ui.mode, ui.hd, ui.markAll, ui.startOver,
-            el("button", { class: "close", type: "button", "aria-label": "Close viewer", title: "Close (Esc)", onclick: () => this.close() }, "×")),
+            el("button", { class: "close", type: "button", "aria-label": "Close viewer", title: "Close (Esc)", "aria-keyshortcuts": "Escape", onclick: () => this.close() }, "×", key("Esc"))),
           ui.panel),
         ui.stage, ui.footer);
 
