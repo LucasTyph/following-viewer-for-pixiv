@@ -61,7 +61,9 @@ To try changes, open `about:debugging#/runtime/this-firefox`, choose
 **Load Temporary Add-on…** and pick `extension/manifest.json`. Firefox removes it when it
 restarts.
 
-`dist/` holds the package uploaded to Firefox Add-ons, which is `extension/` zipped.
+To make the package uploaded to Firefox Add-ons, run `node tools/package.cjs`. It zips
+`extension/` into `dist/`. Each version's package is also attached to its
+[release](https://github.com/LucasTyph/following-viewer-for-pixiv/releases).
 
 ## License
 

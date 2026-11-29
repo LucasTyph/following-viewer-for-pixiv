@@ -1,0 +1,4 @@
+# LF everywhere, so packages are identical whichever system built them.
+* text=auto eol=lf
+*.png binary
+*.zip binary
